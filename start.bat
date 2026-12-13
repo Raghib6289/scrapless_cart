@@ -1,9 +1,11 @@
 @echo off
-title Scrapless Cart Server
+title SCRAPLESS-CART Full-Stack Server
 cd /d "%~dp0"
 echo ========================================================
-echo   Starting Scrapless Cart Server on http://localhost:3000
+echo   Building React client and starting SCRAPLESS-CART
+echo   URL: http://localhost:5000
 echo ========================================================
-start http://localhost:3000
-node server.js
+call npm run build
+start http://localhost:5000
+call npm start
 pause
