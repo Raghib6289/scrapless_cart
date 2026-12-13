@@ -1,6 +1,8 @@
 node_modules/
-server/node_modules/
-client/node_modules/
-client/dist/
+dist/
+build/
 .env
+backend/.env
+frontend/.env
 *.log
+.DS_Store

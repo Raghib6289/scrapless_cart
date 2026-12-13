@@ -1,15 +1,14 @@
 {
   "name": "scrapless-cart",
   "version": "1.0.0",
-  "description": "SCRAPLESS-CART: AI-Assisted E-Commerce and Near-Expiry Inventory Management Platform",
   "private": true,
+  "description": "SCRAPLESS-CART monorepo (React/Vite + Express/MongoDB + Gemini AI)",
   "scripts": {
-    "install:all": "npm --prefix server install && npm --prefix client install",
-    "dev:server": "npm --prefix server run dev",
-    "dev:client": "npm --prefix client run dev",
-    "build": "npm --prefix client run build",
-    "start": "npm --prefix server start",
-    "seed": "npm --prefix server run seed",
-    "test": "npm --prefix server test"
+    "seed": "npm --prefix backend run seed",
+    "test:backend": "npm --prefix backend test",
+    "start:backend": "npm --prefix backend start",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build"
   }
 }
