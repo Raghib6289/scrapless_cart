@@ -189,8 +189,21 @@ export async function getAllOrders(_req, res, next) {
 
 export async function updateOrderStatus(req, res, next) {
   try {
-    const { status } = z.object({ status: z.enum(["Placed", "Completed"]) }).parse(req.body);
-    const order = await Order.findByIdAndUpdate(req.params.id, { status }, { new: true });
+    const { status } = z
+      .object({ status: z.enum(["Placed", "Confirmed", "Delivered", "Completed"]) })
+      .parse(req.body);
+
+    const updateFields = { status };
+    if (status === "Confirmed") {
+      updateFields.confirmedAt = new Date();
+    } else if (status === "Delivered" || status === "Completed") {
+      updateFields.deliveredAt = new Date();
+    }
+
+    const order = await Order.findByIdAndUpdate(req.params.id, updateFields, {
+      new: true,
+    }).populate("userId", "name email");
+
     if (!order) {
       return res.status(404).json({ message: "Order not found." });
     }

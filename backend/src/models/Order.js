@@ -62,8 +62,16 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["Placed", "Completed"],
+      enum: ["Placed", "Confirmed", "Delivered", "Completed"],
       default: "Placed",
+    },
+    confirmedAt: {
+      type: Date,
+      default: null,
+    },
+    deliveredAt: {
+      type: Date,
+      default: null,
     },
   },
   { timestamps: true }

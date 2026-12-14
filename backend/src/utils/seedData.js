@@ -671,7 +671,9 @@ export async function seedDatabase({ force = false } = {}) {
         pincode: "560038",
         landmark: "Near Metro Station",
       },
-      status: "Completed",
+      status: "Delivered",
+      confirmedAt: new Date(),
+      deliveredAt: new Date(),
     });
   }
 

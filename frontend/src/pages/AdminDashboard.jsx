@@ -1,11 +1,14 @@
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   Edit3,
   Package,
   Plus,
+  RefreshCw,
   ShieldCheck,
   Trash2,
+  Truck,
   X,
   XCircle,
 } from "lucide-react";
@@ -30,6 +33,9 @@ export default function AdminDashboard() {
   const [summary, setSummary] = useState({ total: 0, normal: 0, nearExpiry: 0, expired: 0, outOfStock: 0 });
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
+  const [statusNotice, setStatusNotice] = useState("");
   const [error, setError] = useState("");
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -37,8 +43,9 @@ export default function AdminDashboard() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
-  const fetchInventory = useCallback(async () => {
-    setLoading(true);
+  const fetchInventory = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
+    else setRefreshing(true);
     setError("");
     try {
       const [invRes, ordRes] = await Promise.all([
@@ -49,14 +56,21 @@ export default function AdminDashboard() {
       setSummary(invRes.data?.summary || {});
       setOrders(ordRes.data?.orders || []);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to load admin inventory.");
+      if (!silent) {
+        setError(err.response?.data?.message || "Failed to load admin dashboard.");
+      }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
     fetchInventory();
+    const timer = setInterval(() => {
+      fetchInventory({ silent: true });
+    }, 10000);
+    return () => clearInterval(timer);
   }, [fetchInventory]);
 
   const openCreateModal = () => {
@@ -129,13 +143,29 @@ export default function AdminDashboard() {
   };
 
   const handleOrderStatus = async (orderId, status) => {
+    setUpdatingOrderId(orderId);
+    setError("");
+    setStatusNotice("");
     try {
-      await axiosClient.patch(`/orders/${orderId}/status`, { status });
-      await fetchInventory();
+      const { data } = await axiosClient.patch(`/orders/${orderId}/status`, { status });
+      if (data?.order) {
+        setOrders((prev) => prev.map((o) => (o._id === orderId ? data.order : o)));
+      } else {
+        await fetchInventory({ silent: true });
+      }
+      setStatusNotice(
+        status === "Delivered"
+          ? `Order #${orderId.slice(-6)} marked as Delivered — updated for both admin and customer.`
+          : `Order #${orderId.slice(-6)} status updated to ${status}.`
+      );
     } catch (err) {
       setError(err.response?.data?.message || "Failed to update order status.");
+    } finally {
+      setUpdatingOrderId(null);
     }
   };
+
+  const pendingOrdersCount = orders.filter((o) => o.status === "Placed").length;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
@@ -153,14 +183,25 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700"
-        >
-          <Plus className="h-4 w-4" />
-          Add Product
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => fetchInventory({ silent: true })}
+            disabled={refreshing}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700"
+          >
+            <Plus className="h-4 w-4" />
+            Add Product
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards (Figure 8) */}
@@ -206,6 +247,19 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {statusNotice && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
+          <span>{statusNotice}</span>
+          <button
+            type="button"
+            onClick={() => setStatusNotice("")}
+            className="rounded p-1 text-emerald-700 hover:bg-emerald-100"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {/* Tabs */}
       <div className="flex gap-2 border-b border-slate-200">
         <button
@@ -222,13 +276,18 @@ export default function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveTab("orders")}
-          className={`border-b-2 px-4 py-2.5 text-sm font-bold transition ${
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
             activeTab === "orders"
               ? "border-emerald-600 text-emerald-700"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
-          Customer Orders ({orders.length})
+          <span>Customer Orders ({orders.length})</span>
+          {pendingOrdersCount > 0 && (
+            <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-extrabold text-white">
+              {pendingOrdersCount} new
+            </span>
+          )}
         </button>
       </div>
 
@@ -343,47 +402,114 @@ export default function AdminDashboard() {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Order ID</th>
-                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">Order</th>
+                  <th className="px-4 py-3">Customer &amp; Location</th>
                   <th className="px-4 py-3">Items</th>
                   <th className="px-4 py-3">Total</th>
                   <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {orders.map((order) => (
-                  <tr key={order._id}>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{order._id}</td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-900">
-                        {order.userId?.name || "Customer"}
-                      </div>
-                      <div className="text-xs text-slate-500">{order.userId?.email}</div>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
-                      <div>{order.items.map((i) => `${i.name} (×${i.quantity})`).join(", ")}</div>
-                      {order.deliveryAddress?.fullAddress && (
-                        <div className="mt-1 text-[11px] text-slate-400">
-                          {order.deliveryAddress.city} - {order.deliveryAddress.pincode} &middot;{" "}
-                          {order.paymentMethod || "COD"}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 font-bold text-slate-900">
-                      &#8377;{order.totalAmount.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <select
-                        value={order.status}
-                        onChange={(e) => handleOrderStatus(order._id, e.target.value)}
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold"
-                      >
-                        <option value="Placed">Placed</option>
-                        <option value="Completed">Completed</option>
-                      </select>
+                {orders.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-10 text-center text-sm text-slate-500">
+                      No customer orders yet.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  orders.map((order) => {
+                    const normalizedStatus =
+                      order.status === "Completed" ? "Delivered" : order.status;
+                    const isDelivered = normalizedStatus === "Delivered";
+                    const isConfirmed = normalizedStatus === "Confirmed";
+                    const busy = updatingOrderId === order._id;
+
+                    const badgeClass = isDelivered
+                      ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                      : isConfirmed
+                      ? "bg-amber-100 text-amber-800 border-amber-200"
+                      : "bg-blue-100 text-blue-800 border-blue-200";
+
+                    return (
+                      <tr key={order._id} className="hover:bg-slate-50/50">
+                        <td className="px-4 py-3">
+                          <div className="font-mono text-xs font-bold text-slate-700">
+                            #{order._id.slice(-6).toUpperCase()}
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            {new Date(order.createdAt).toLocaleString()}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="font-semibold text-slate-900">
+                            {order.userId?.name || "Customer"}
+                          </div>
+                          <div className="text-xs text-slate-500">{order.userId?.email}</div>
+                          {order.deliveryAddress?.fullAddress && (
+                            <div className="mt-1 text-[11px] text-slate-500">
+                              {order.deliveryAddress.fullAddress}, {order.deliveryAddress.city} -{" "}
+                              {order.deliveryAddress.pincode}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-600">
+                          <div>{order.items.map((i) => `${i.name} (×${i.quantity})`).join(", ")}</div>
+                          <div className="mt-1 text-[11px] font-semibold text-slate-400">
+                            Payment: {order.paymentMethod || "COD"}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 font-bold text-slate-900">
+                          &#8377;{order.totalAmount.toFixed(2)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${badgeClass}`}
+                          >
+                            {normalizedStatus}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            {normalizedStatus === "Placed" && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleOrderStatus(order._id, "Confirmed")}
+                                className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-amber-600 disabled:opacity-50"
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                                Confirm
+                              </button>
+                            )}
+                            {!isDelivered && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleOrderStatus(order._id, "Delivered")}
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                              >
+                                <Truck className="h-3.5 w-3.5" />
+                                Delivered
+                              </button>
+                            )}
+                            <select
+                              value={normalizedStatus}
+                              disabled={busy}
+                              onChange={(e) => handleOrderStatus(order._id, e.target.value)}
+                              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+                              aria-label="Order status"
+                            >
+                              <option value="Placed">Placed</option>
+                              <option value="Confirmed">Confirmed</option>
+                              <option value="Delivered">Delivered</option>
+                            </select>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
