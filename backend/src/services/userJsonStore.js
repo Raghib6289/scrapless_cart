@@ -43,7 +43,12 @@ export async function readUsersJson() {
 }
 
 export async function writeUsersJson(users) {
-  await fs.writeFile(USERS_JSON_PATH, `${JSON.stringify(users, null, 2)}\n`, "utf8");
+  try {
+    await fs.mkdir(path.dirname(USERS_JSON_PATH), { recursive: true });
+    await fs.writeFile(USERS_JSON_PATH, `${JSON.stringify(users, null, 2)}\n`, "utf8");
+  } catch (err) {
+    console.warn("Unable to write users.json:", err.message);
+  }
 }
 
 /**
