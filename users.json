@@ -7,7 +7,7 @@
     "role": "customer",
     "preferredCategories": [],
     "createdAt": "2026-09-23T22:00:00.000Z",
-    "updatedAt": "2026-12-14T14:57:07.127Z"
+    "updatedAt": "2026-12-14T15:11:17.897Z"
   },
   {
     "id": "usr_1790184830901",
@@ -17,10 +17,10 @@
     "role": "customer",
     "preferredCategories": [],
     "createdAt": "2026-09-23T17:33:50.902Z",
-    "updatedAt": "2026-12-14T14:57:07.127Z"
+    "updatedAt": "2026-12-14T15:11:17.897Z"
   },
   {
-    "id": "6b2001b08347f9f9717c4b4b",
+    "id": "6b20071533fc59e1a35695be",
     "name": "Raghib",
     "email": "raghib@gmail.com",
     "passwordHash": "$2a$10$hNkok5j6zoFNQsOfV397gOyJfcXNmqNkw5HpUOKwOJn/RDqlKTnQa",
@@ -33,30 +33,30 @@
       "Snacks",
       "Pantry"
     ],
-    "createdAt": "2026-12-14T14:48:16.454Z",
-    "updatedAt": "2026-12-14T14:57:07.128Z"
+    "createdAt": "2026-12-14T15:11:17.811Z",
+    "updatedAt": "2026-12-14T15:11:17.897Z"
   },
   {
-    "id": "6b2000e0fb3f1175f07ed9a4",
+    "id": "6b2007065832ba531a4fdb6e",
     "name": "Aarav Sharma",
     "email": "customer@scrapless.com",
-    "passwordHash": "$2a$10$M6Ri6Z1yrzLv6HafpsPoZeZbMuVytGXNwVtALzzWc34biRdU5xgBO",
+    "passwordHash": "$2a$10$NSIG/.ZFYVk6SrrxAdYVm.QC/NS9jtqkxDIMVaGpd4cK0CUq.m.yq",
     "role": "customer",
     "preferredCategories": [
       "Dairy & Paneer",
       "Indian Snacks"
     ],
-    "createdAt": "2026-12-14T14:44:48.194Z",
-    "updatedAt": "2026-12-14T14:57:07.128Z"
+    "createdAt": "2026-12-14T15:11:02.870Z",
+    "updatedAt": "2026-12-14T15:11:17.897Z"
   },
   {
-    "id": "6b2000e0fb3f1175f07ed9a5",
+    "id": "6b2007065832ba531a4fdb6f",
     "name": "Store Admin",
     "email": "admin@scrapless.com",
-    "passwordHash": "$2a$10$M6Ri6Z1yrzLv6HafpsPoZeI3lmM7rf7B5.1i9DwqCczYQBYYGhZ9y",
+    "passwordHash": "$2a$10$NSIG/.ZFYVk6SrrxAdYVm.scDVQsIjQuYC43rWJ2wD0jtGk0tRvCO",
     "role": "admin",
     "preferredCategories": [],
-    "createdAt": "2026-12-14T14:44:48.194Z",
-    "updatedAt": "2026-12-14T14:57:07.128Z"
+    "createdAt": "2026-12-14T15:11:02.870Z",
+    "updatedAt": "2026-12-14T15:11:17.897Z"
   }
 ]

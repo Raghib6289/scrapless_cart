@@ -1,4 +1,4 @@
-import { PackageCheck, ShoppingBag } from "lucide-react";
+import { MapPin, PackageCheck, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axiosClient from "../api/axiosClient";
@@ -67,7 +67,10 @@ export default function Orders() {
                   <span className="text-xs font-semibold uppercase text-slate-400">Order ID </span>
                   <span className="font-mono text-xs font-bold text-slate-700">{order._id}</span>
                   <div className="text-xs text-slate-500">
-                    {new Date(order.createdAt).toLocaleString()}
+                    {new Date(order.createdAt).toLocaleString()} &middot;{" "}
+                    <span className="font-semibold text-slate-700">
+                      {order.paymentMethod === "UPI" ? "UPI" : "Cash on Delivery"}
+                    </span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -98,6 +101,17 @@ export default function Orders() {
                   </div>
                 ))}
               </div>
+
+              {order.deliveryAddress?.fullAddress && (
+                <div className="mt-3 flex items-start gap-2 rounded-xl bg-stone-50 px-3 py-2 text-xs text-slate-600">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span>
+                    {order.deliveryAddress.fullAddress}, {order.deliveryAddress.city} -{" "}
+                    {order.deliveryAddress.pincode}
+                    {order.deliveryAddress.landmark ? ` (${order.deliveryAddress.landmark})` : ""}
+                  </span>
+                </div>
+              )}
             </div>
           ))}
         </div>

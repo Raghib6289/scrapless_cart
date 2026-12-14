@@ -664,6 +664,13 @@ export async function seedDatabase({ force = false } = {}) {
         },
       ],
       totalAmount: Number((paneerPaid + batterPaid).toFixed(2)),
+      paymentMethod: "COD",
+      deliveryAddress: {
+        fullAddress: "Flat 302, Green View Apartments, Indiranagar",
+        city: "Bengaluru",
+        pincode: "560038",
+        landmark: "Near Metro Station",
+      },
       status: "Completed",
     });
   }

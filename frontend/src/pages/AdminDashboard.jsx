@@ -361,7 +361,13 @@ export default function AdminDashboard() {
                       <div className="text-xs text-slate-500">{order.userId?.email}</div>
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600">
-                      {order.items.map((i) => `${i.name} (×${i.quantity})`).join(", ")}
+                      <div>{order.items.map((i) => `${i.name} (×${i.quantity})`).join(", ")}</div>
+                      {order.deliveryAddress?.fullAddress && (
+                        <div className="mt-1 text-[11px] text-slate-400">
+                          {order.deliveryAddress.city} - {order.deliveryAddress.pincode} &middot;{" "}
+                          {order.paymentMethod || "COD"}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3 font-bold text-slate-900">
                       &#8377;{order.totalAmount.toFixed(2)}

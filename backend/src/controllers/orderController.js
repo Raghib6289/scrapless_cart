@@ -14,6 +14,16 @@ const checkoutSchema = z.object({
       })
     )
     .min(1, "Cart cannot be empty"),
+  paymentMethod: z.enum(["COD", "UPI"]).optional().default("COD"),
+  deliveryAddress: z.object({
+    fullAddress: z.string().trim().min(5, "Please enter your delivery street or house address"),
+    city: z.string().trim().min(2, "Please enter your city"),
+    pincode: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, "Please enter a valid 6-digit PIN code"),
+    landmark: z.string().trim().max(120).optional().default(""),
+  }),
 });
 
 class ConflictError extends Error {
@@ -37,7 +47,7 @@ function isStandaloneTransactionUnsupported(err) {
  * Process checkout either inside a MongoDB ClientSession transaction (Atlas/Replica Set)
  * or with atomic conditional updates + compensating rollback (standalone MongoDB dev fallback).
  */
-async function executeCheckout(userId, items, session = null) {
+async function executeCheckout(userId, items, checkoutDetails, session = null) {
   const orderItems = [];
   let totalAmount = 0;
   const decremented = [];
@@ -97,6 +107,8 @@ async function executeCheckout(userId, items, session = null) {
       userId,
       items: orderItems,
       totalAmount: Number(totalAmount.toFixed(2)),
+      paymentMethod: checkoutDetails.paymentMethod,
+      deliveryAddress: checkoutDetails.deliveryAddress,
       status: "Placed",
     };
 
@@ -122,19 +134,27 @@ async function executeCheckout(userId, items, session = null) {
 
 export async function createOrder(req, res, next) {
   try {
-    const { items } = checkoutSchema.parse(req.body);
+    const { items, paymentMethod, deliveryAddress } = checkoutSchema.parse(req.body);
+
+    if (paymentMethod === "UPI") {
+      return res.status(400).json({
+        message: "UPI payment service is currently unavailable. Please choose Cash on Delivery.",
+      });
+    }
+
+    const checkoutDetails = { paymentMethod, deliveryAddress };
 
     const session = await mongoose.startSession();
     try {
       session.startTransaction();
-      const order = await executeCheckout(req.user._id, items, session);
+      const order = await executeCheckout(req.user._id, items, checkoutDetails, session);
       await session.commitTransaction();
       return res.status(201).json({ order });
     } catch (txErr) {
       await session.abortTransaction().catch(() => null);
 
       if (isStandaloneTransactionUnsupported(txErr)) {
-        const order = await executeCheckout(req.user._id, items, null);
+        const order = await executeCheckout(req.user._id, items, checkoutDetails, null);
         return res.status(201).json({ order });
       }
       throw txErr;

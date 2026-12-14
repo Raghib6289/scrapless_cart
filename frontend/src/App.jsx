@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import Navbar from "./components/Navbar";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
+import { FlashcardProvider } from "./context/FlashcardContext";
 import AdminDashboard from "./pages/AdminDashboard";
 import Cart from "./pages/Cart";
 import Catalogue from "./pages/Catalogue";
@@ -53,7 +54,8 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
-          <div className="flex min-h-screen flex-col bg-stone-50 text-slate-900">
+          <FlashcardProvider>
+            <div className="flex min-h-screen flex-col bg-stone-50 text-slate-900">
             <Navbar />
             <main className="flex-1">
               <Routes>
@@ -123,7 +125,8 @@ export default function App() {
             <footer className="mt-16 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
               SCRAPLESS-CART · Fresh Neighborhood Market &amp; Curated Daily Savings
             </footer>
-          </div>
+            </div>
+          </FlashcardProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>

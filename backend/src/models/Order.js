@@ -49,6 +49,17 @@ const orderSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    paymentMethod: {
+      type: String,
+      enum: ["COD", "UPI"],
+      default: "COD",
+    },
+    deliveryAddress: {
+      fullAddress: { type: String, trim: true, default: "" },
+      city: { type: String, trim: true, default: "" },
+      pincode: { type: String, trim: true, default: "" },
+      landmark: { type: String, trim: true, default: "" },
+    },
     status: {
       type: String,
       enum: ["Placed", "Completed"],
