@@ -6,7 +6,7 @@ import { useAuth } from "./AuthContext";
 
 const FlashcardContext = createContext(null);
 
-const AUTO_POPUP_ROUTES = new Set(["/", "/catalogue", "/offers"]);
+const AUTO_POPUP_ROUTES = new Set(["/", "/catalogue"]);
 
 export function FlashcardProvider({ children }) {
   const { user, isAuthenticated } = useAuth();
@@ -53,10 +53,16 @@ export function FlashcardProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?._id]);
 
-  // Auto-open flashcard popup whenever user enters or switches between Home, Catalogue, and Flash Deals
+  // Auto-open on Home & Catalogue; keep closed on Flash Deals (/offers) & Cart (/cart)
   useEffect(() => {
-    if (isAuthenticated && recommendations.length > 0 && AUTO_POPUP_ROUTES.has(location.pathname)) {
+    if (!isAuthenticated || !recommendations.length) {
+      setPopupOpen(false);
+      return;
+    }
+    if (AUTO_POPUP_ROUTES.has(location.pathname)) {
       setPopupOpen(true);
+    } else {
+      setPopupOpen(false);
     }
   }, [isAuthenticated, location.pathname, recommendations.length]);
 

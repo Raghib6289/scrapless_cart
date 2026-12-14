@@ -8,6 +8,8 @@ import ExpiryBadge from "./ExpiryBadge";
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80";
 
+const SLIDE_INTERVAL_MS = 3000;
+
 export default function SaleFlashcardPopup({
   recommendations = [],
   open = false,
@@ -19,7 +21,21 @@ export default function SaleFlashcardPopup({
   const [addedId, setAddedId] = useState(null);
 
   useEffect(() => {
-    setActiveIndex(0);
+    if (open) {
+      setActiveIndex(0);
+    }
+  }, [open, recommendations.length]);
+
+  useEffect(() => {
+    if (!open || recommendations.length <= 1) {
+      return undefined;
+    }
+
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % recommendations.length);
+    }, SLIDE_INTERVAL_MS);
+
+    return () => clearInterval(timer);
   }, [open, recommendations.length]);
 
   useEffect(() => {
@@ -75,7 +91,8 @@ export default function SaleFlashcardPopup({
             </div>
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                Fresh Flashcard Offer {activeIndex + 1} of {recommendations.length}
+                Offer {activeIndex + 1} of {recommendations.length}
+                {recommendations.length > 1 ? " · Next offer in 3s" : ""}
               </p>
               <h2 className="text-sm font-extrabold text-slate-900">
                 {userName ? `Picked Fresh for ${userName.split(" ")[0]}` : "Picked Fresh for You"}
@@ -94,7 +111,7 @@ export default function SaleFlashcardPopup({
         </div>
 
         {/* Flashcard Body */}
-        <div className="p-6">
+        <div key={card._id} className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-800">

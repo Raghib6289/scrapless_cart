@@ -1,14 +1,15 @@
-import { ArrowRight, Tag } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { ArrowRight, Search, Tag, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import axiosClient from "../api/axiosClient";
 import ProductCard from "../components/ProductCard";
 import RecommendationBanner from "../components/RecommendationBanner";
 
 export default function Home() {
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let cancelled = false;
@@ -17,7 +18,6 @@ export default function Home() {
       .then((res) => {
         if (!cancelled) {
           setProducts(res.data?.products || []);
-          setCategories(res.data?.categories || []);
         }
       })
       .catch(() => {
@@ -32,6 +32,24 @@ export default function Home() {
   }, []);
 
   const flashDealsCount = products.filter((p) => p.expiryMeta?.isFlashDeal).length;
+
+  const trimmedSearch = searchTerm.trim().toLowerCase();
+  const filteredProducts = useMemo(() => {
+    if (!trimmedSearch) return products.slice(0, 12);
+    return products.filter(
+      (p) =>
+        p.name.toLowerCase().includes(trimmedSearch) ||
+        p.description.toLowerCase().includes(trimmedSearch) ||
+        p.category.toLowerCase().includes(trimmedSearch)
+    );
+  }, [products, trimmedSearch]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (trimmedSearch) {
+      navigate(`/catalogue?search=${encodeURIComponent(searchTerm.trim())}`);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6">
@@ -64,49 +82,66 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Creative Sale Flashcards */}
-      <RecommendationBanner />
-
-      {/* Category Quick Links */}
-      {categories.length > 0 && (
-        <section>
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900">Shop by Aisle</h2>
-            <Link
-              to="/catalogue"
-              className="text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+      {/* Top Product Search Bar */}
+      <section>
+        <form
+          onSubmit={handleSearchSubmit}
+          className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20"
+        >
+          <Search className="ml-2.5 h-5 w-5 shrink-0 text-slate-400" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search paneer, basmati rice, bhujia, masala chai, snacks..."
+            className="w-full bg-transparent py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              aria-label="Clear search"
             >
-              View all &rarr;
-            </Link>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {categories.map((cat) => (
-              <Link
-                key={cat}
-                to={`/catalogue?category=${encodeURIComponent(cat)}`}
-                className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-500 hover:text-emerald-700"
-              >
-                {cat}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+              <X className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="submit"
+            className="shrink-0 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
+          >
+            Search
+          </button>
+        </form>
+      </section>
 
-      {/* Storefront Preview Grid */}
+      {/* Show instant search results at top while searching; otherwise show Flashcards + Picks */}
+      {!trimmedSearch && <RecommendationBanner />}
+
+      {/* Storefront Preview / Search Results Grid */}
       <section>
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-extrabold text-slate-900">Fresh Market Picks</h2>
+            <h2 className="text-xl font-extrabold text-slate-900">
+              {trimmedSearch
+                ? `Search Results for "${searchTerm.trim()}" (${filteredProducts.length})`
+                : "Fresh Market Picks"}
+            </h2>
             <p className="text-xs text-slate-500">
-              Handpicked Indian groceries verified for quality and ready to order.
+              {trimmedSearch
+                ? "Showing matching Indian groceries and snacks in stock."
+                : "Handpicked Indian groceries verified for quality and ready to order."}
             </p>
           </div>
           <Link
-            to="/catalogue"
+            to={
+              trimmedSearch
+                ? `/catalogue?search=${encodeURIComponent(searchTerm.trim())}`
+                : "/catalogue"
+            }
             className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
-            Full Catalogue
+            {trimmedSearch ? "Open in Catalogue" : "Full Catalogue"}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -117,9 +152,22 @@ export default function Home() {
               <div key={n} className="h-80 animate-pulse rounded-2xl bg-slate-200" />
             ))}
           </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <p className="text-base font-bold text-slate-800">
+              No products found matching &ldquo;{searchTerm.trim()}&rdquo;
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="mt-3 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+            >
+              Clear Search
+            </button>
+          </div>
         ) : (
           <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {products.slice(0, 12).map((product) => (
+            {filteredProducts.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
           </div>

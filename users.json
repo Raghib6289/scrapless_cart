@@ -7,7 +7,7 @@
     "role": "customer",
     "preferredCategories": [],
     "createdAt": "2026-09-23T22:00:00.000Z",
-    "updatedAt": "2026-12-14T15:11:17.897Z"
+    "updatedAt": "2026-12-14T15:18:35.898Z"
   },
   {
     "id": "usr_1790184830901",
@@ -17,7 +17,7 @@
     "role": "customer",
     "preferredCategories": [],
     "createdAt": "2026-09-23T17:33:50.902Z",
-    "updatedAt": "2026-12-14T15:11:17.897Z"
+    "updatedAt": "2026-12-14T15:18:35.898Z"
   },
   {
     "id": "6b20071533fc59e1a35695be",
@@ -34,7 +34,7 @@
       "Pantry"
     ],
     "createdAt": "2026-12-14T15:11:17.811Z",
-    "updatedAt": "2026-12-14T15:11:17.897Z"
+    "updatedAt": "2026-12-14T15:18:35.898Z"
   },
   {
     "id": "6b2007065832ba531a4fdb6e",
@@ -47,7 +47,7 @@
       "Indian Snacks"
     ],
     "createdAt": "2026-12-14T15:11:02.870Z",
-    "updatedAt": "2026-12-14T15:11:17.897Z"
+    "updatedAt": "2026-12-14T15:18:35.898Z"
   },
   {
     "id": "6b2007065832ba531a4fdb6f",
@@ -57,6 +57,6 @@
     "role": "admin",
     "preferredCategories": [],
     "createdAt": "2026-12-14T15:11:02.870Z",
-    "updatedAt": "2026-12-14T15:11:17.897Z"
+    "updatedAt": "2026-12-14T15:18:35.898Z"
   }
 ]
