@@ -159,10 +159,10 @@ export default function NearExpiryOffers() {
                       <p className="text-xs font-medium text-slate-500">{item.category}</p>
                       <div className="mt-1 flex items-baseline gap-2">
                         <span className="text-xl font-extrabold text-emerald-700">
-                          ${item.expiryMeta.effectivePrice.toFixed(2)}
+                          &#8377;{item.expiryMeta.effectivePrice.toFixed(2)}
                         </span>
                         <span className="text-sm text-slate-400 line-through">
-                          ${item.price.toFixed(2)}
+                          &#8377;{item.price.toFixed(2)}
                         </span>
                         <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-800">
                           -{item.expiryMeta.appliedDiscount}%
@@ -270,10 +270,10 @@ export default function NearExpiryOffers() {
                       </td>
                       <td className="px-4 py-3">
                         <span className="font-bold text-emerald-700">
-                          ${deal.expiryMeta.effectivePrice.toFixed(2)}
+                          &#8377;{deal.expiryMeta.effectivePrice.toFixed(2)}
                         </span>{" "}
                         <span className="text-xs text-slate-400 line-through">
-                          ${deal.price.toFixed(2)}
+                          &#8377;{deal.price.toFixed(2)}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-600">{deal.stock}</td>

@@ -79,7 +79,7 @@ export default function Catalogue() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search yogurt, sourdough, olive oil..."
+              placeholder="Search paneer, basmati rice, bhujia, masala chai..."
               className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-4 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>

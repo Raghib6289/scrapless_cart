@@ -16,7 +16,7 @@ import ExpiryBadge from "../components/ExpiryBadge";
 const EMPTY_FORM = {
   name: "",
   description: "",
-  category: "Dairy & Eggs",
+  category: "Dairy & Paneer",
   imageUrl: "",
   price: "",
   discountPercent: "0",
@@ -283,11 +283,11 @@ export default function AdminDashboard() {
                       <td className="px-4 py-3">
                         <div className="font-bold text-slate-900">
                           {product.expiryMeta?.effectivePrice != null
-                            ? `$${product.expiryMeta.effectivePrice.toFixed(2)}`
+                            ? `\u20B9${product.expiryMeta.effectivePrice.toFixed(2)}`
                             : "Blocked"}
                         </div>
                         <div className="text-xs text-slate-400">
-                          Base ${product.price.toFixed(2)} ({product.expiryMeta?.appliedDiscount || 0}% off)
+                          Base &#8377;{product.price.toFixed(2)} ({product.expiryMeta?.appliedDiscount || 0}% off)
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -364,7 +364,7 @@ export default function AdminDashboard() {
                       {order.items.map((i) => `${i.name} (×${i.quantity})`).join(", ")}
                     </td>
                     <td className="px-4 py-3 font-bold text-slate-900">
-                      ${order.totalAmount.toFixed(2)}
+                      &#8377;{order.totalAmount.toFixed(2)}
                     </td>
                     <td className="px-4 py-3">
                       <select
@@ -423,12 +423,12 @@ export default function AdminDashboard() {
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
                   >
-                    <option value="Dairy & Eggs">Dairy &amp; Eggs</option>
-                    <option value="Bakery">Bakery</option>
+                    <option value="Dairy & Paneer">Dairy &amp; Paneer</option>
+                    <option value="Bakery & Breads">Bakery &amp; Breads</option>
                     <option value="Fresh Produce">Fresh Produce</option>
                     <option value="Beverages">Beverages</option>
-                    <option value="Pantry">Pantry</option>
-                    <option value="Snacks">Snacks</option>
+                    <option value="Pantry & Staples">Pantry &amp; Staples</option>
+                    <option value="Indian Snacks">Indian Snacks</option>
                   </select>
                 </div>
                 <div>
@@ -448,7 +448,7 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase text-slate-600">
-                    Price ($)
+                    Price (&#8377;)
                   </label>
                   <input
                     type="number"

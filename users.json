@@ -7,7 +7,7 @@
     "role": "customer",
     "preferredCategories": [],
     "createdAt": "2026-09-23T22:00:00.000Z",
-    "updatedAt": "2026-12-14T14:36:32.492Z"
+    "updatedAt": "2026-12-14T14:44:48.287Z"
   },
   {
     "id": "usr_1790184830901",
@@ -17,6 +17,46 @@
     "role": "customer",
     "preferredCategories": [],
     "createdAt": "2026-09-23T17:33:50.902Z",
-    "updatedAt": "2026-12-14T14:36:32.493Z"
+    "updatedAt": "2026-12-14T14:44:48.288Z"
+  },
+  {
+    "id": "6b2000516f1166b0d90a24c1",
+    "name": "Raghib",
+    "email": "raghib@gmail.com",
+    "passwordHash": "$2a$10$hNkok5j6zoFNQsOfV397gOyJfcXNmqNkw5HpUOKwOJn/RDqlKTnQa",
+    "role": "customer",
+    "preferredCategories": [
+      "Dairy & Eggs",
+      "Fresh Produce",
+      "Beverages",
+      "Bakery",
+      "Snacks",
+      "Pantry"
+    ],
+    "createdAt": "2026-12-14T14:42:25.676Z",
+    "updatedAt": "2026-12-14T14:44:48.288Z"
+  },
+  {
+    "id": "6b2000e0fb3f1175f07ed9a4",
+    "name": "Aarav Sharma",
+    "email": "customer@scrapless.com",
+    "passwordHash": "$2a$10$M6Ri6Z1yrzLv6HafpsPoZeZbMuVytGXNwVtALzzWc34biRdU5xgBO",
+    "role": "customer",
+    "preferredCategories": [
+      "Dairy & Paneer",
+      "Indian Snacks"
+    ],
+    "createdAt": "2026-12-14T14:44:48.194Z",
+    "updatedAt": "2026-12-14T14:44:48.288Z"
+  },
+  {
+    "id": "6b2000e0fb3f1175f07ed9a5",
+    "name": "Store Admin",
+    "email": "admin@scrapless.com",
+    "passwordHash": "$2a$10$M6Ri6Z1yrzLv6HafpsPoZeI3lmM7rf7B5.1i9DwqCczYQBYYGhZ9y",
+    "role": "admin",
+    "preferredCategories": [],
+    "createdAt": "2026-12-14T14:44:48.194Z",
+    "updatedAt": "2026-12-14T14:44:48.288Z"
   }
 ]

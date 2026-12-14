@@ -116,15 +116,15 @@ export default function ProductDetails() {
 
           <div className="mt-6 flex items-baseline gap-3">
             <span className="text-4xl font-extrabold text-emerald-700">
-              ${(meta.effectivePrice ?? product.price).toFixed(2)}
+              &#8377;{(meta.effectivePrice ?? product.price).toFixed(2)}
             </span>
             {hasDiscount && (
               <>
                 <span className="text-lg font-medium text-slate-400 line-through">
-                  ${product.price.toFixed(2)}
+                  &#8377;{product.price.toFixed(2)}
                 </span>
                 <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">
-                  Save ${(product.price - meta.effectivePrice).toFixed(2)} per unit
+                  Save &#8377;{(product.price - meta.effectivePrice).toFixed(2)} per unit
                 </span>
               </>
             )}

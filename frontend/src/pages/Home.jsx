@@ -46,8 +46,8 @@ export default function Home() {
             Peak Freshness. Everyday Craft. Curated Flash Savings.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-emerald-100 sm:text-lg">
-            Discover farm-fresh produce, artisan bakery loaves, and pantry staples curated daily
-            for your kitchen with effortless checkout and personalized sale flashcards.
+            Discover farm-fresh vegetables, Amul dairy, staples, and authentic Indian snacks curated
+            daily for your kitchen with effortless checkout and personalized sale flashcards.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -148,7 +148,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {products.slice(0, 8).map((product) => (
+            {products.slice(0, 12).map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
           </div>

@@ -1,12 +1,12 @@
 import { env } from "../config/env.js";
 import { getGeminiClient } from "../config/gemini.js";
 
-const GEMINI_TIMEOUT_MS = 5000;
+const GEMINI_TIMEOUT_MS = 15000;
 
 const FALLBACK_HEADLINES = [
-  "Morning Harvest Flash",
-  "Artisan Kitchen Pick",
-  "Chef's Fresh Spotlight",
+  "Morning Kitchen Flash",
+  "Desi Pantry Spotlight",
+  "Chef's Fresh Pick",
 ];
 
 const FALLBACK_TAGS = ["Peak Freshness", "Chef's Choice", "Fresh Value"];
@@ -21,7 +21,9 @@ function buildFallbackFlashcards(topProducts, userFirstName) {
       productId: p._id.toString(),
       headline,
       tag,
-      message: `Handpicked for ${greetingName}: enjoy ${p.name} at peak flavor with ${discount}% flash savings today.`,
+      message: `Handpicked for ${greetingName}: enjoy ${p.name} at peak flavor with ${discount}% off today (₹${p.expiryMeta.effectivePrice.toFixed(
+        0
+      )}).`,
       source: "fallback",
     };
   });
@@ -31,6 +33,19 @@ function containsForbiddenExpiryLanguage(text) {
   return /\b(expir\w*|spoil\w*|old|stale|bad|waste|last\s*chance|countdown|days?\s*left)\b/i.test(
     String(text || "")
   );
+}
+
+async function callGeminiWithModel(ai, modelName, prompt) {
+  return Promise.race([
+    ai.models.generateContent({
+      model: modelName,
+      contents: prompt,
+      config: { responseMimeType: "application/json" },
+    }),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Gemini request timed out")), GEMINI_TIMEOUT_MS)
+    ),
+  ]);
 }
 
 /**
@@ -54,36 +69,34 @@ export async function generateRecommendationCopy(topProducts, userFirstName) {
       name: p.name,
       category: p.category,
       discountPercent: p.expiryMeta.appliedDiscount,
-      offerPrice: p.expiryMeta.effectivePrice,
+      offerPriceINR: p.expiryMeta.effectivePrice,
+      currency: "INR (₹)",
       freshnessStatus: "Peak Freshness Flash Pick",
     }));
 
     const prompt = `
-You are a creative food-market merchandiser for SCRAPLESS-CART, a fresh neighborhood grocery market.
-Create an upbeat, appetizing "Sale Flashcard" for each product below tailored for customer "${
+You are a creative Indian grocery & food-market merchandiser for SCRAPLESS-CART.
+Create an upbeat, appetizing "Sale Flashcard" popup offer for each product below tailored for "${
       userFirstName || "Shopper"
     }".
 Strict guidelines:
-- Celebrate freshness, craft quality, flavor or meal pairing, and the flash discount.
+- Celebrate freshness, home-style Indian kitchen pairing/flavor, and the instant ₹ savings.
+- If mentioning price, ALWAYS use INR (₹), never dollars ($).
 - NEVER mention expiry, expiring, expiration, shelf-life countdowns, days left, going bad, spoilage, waste, or alarmist urgency.
 - Return ONLY a JSON array of objects with keys:
   - "productId": exact string ID from input
   - "headline": catchy 2-4 word flashcard title (no emojis)
   - "tag": short 2-word freshness badge (no emojis, e.g. "Chef's Pick", "Peak Freshness")
-  - "message": crisp 1-sentence promotional note (max 18 words, no emojis)
+  - "message": crisp 1-sentence creative offer note (max 18 words, no emojis)
 Products: ${JSON.stringify(sanitizedCandidates)}
 `.trim();
 
-    const response = await Promise.race([
-      ai.models.generateContent({
-        model: env.geminiModel,
-        contents: prompt,
-        config: { responseMimeType: "application/json" },
-      }),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Gemini request timed out")), GEMINI_TIMEOUT_MS)
-      ),
-    ]);
+    let response;
+    try {
+      response = await callGeminiWithModel(ai, env.geminiModel, prompt);
+    } catch (_primaryErr) {
+      response = await callGeminiWithModel(ai, env.geminiModel, prompt);
+    }
 
     const parsed = JSON.parse(response.text);
     if (!Array.isArray(parsed)) {

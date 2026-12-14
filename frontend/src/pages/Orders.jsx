@@ -81,7 +81,7 @@ export default function Orders() {
                     {order.status}
                   </span>
                   <span className="text-lg font-extrabold text-slate-900">
-                    ${order.totalAmount.toFixed(2)}
+                    &#8377;{order.totalAmount.toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -93,7 +93,7 @@ export default function Orders() {
                       {item.name} <span className="text-slate-400">× {item.quantity}</span>
                     </span>
                     <span className="font-semibold text-slate-900">
-                      ${(item.unitPricePaid * item.quantity).toFixed(2)}
+                      &#8377;{(item.unitPricePaid * item.quantity).toFixed(2)}
                     </span>
                   </div>
                 ))}

@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import ExpiryBadge from "./ExpiryBadge";
 
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80";
+
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
@@ -24,8 +27,11 @@ export default function ProductCard({ product }) {
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
       <Link to={`/products/${product._id}`} className="relative block h-48 overflow-hidden bg-slate-100">
         <img
-          src={product.imageUrl}
+          src={product.imageUrl || FALLBACK_IMAGE}
           alt={product.name}
+          onError={(e) => {
+            e.currentTarget.src = FALLBACK_IMAGE;
+          }}
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           loading="lazy"
         />
@@ -57,11 +63,11 @@ export default function ProductCard({ product }) {
           <div className="flex items-baseline justify-between">
             <div className="flex items-baseline gap-2">
               <span className="text-lg font-extrabold text-slate-900">
-                ${(meta.effectivePrice ?? product.price).toFixed(2)}
+                &#8377;{(meta.effectivePrice ?? product.price).toFixed(2)}
               </span>
               {hasDiscount && (
                 <span className="text-xs font-medium text-slate-400 line-through">
-                  ${product.price.toFixed(2)}
+                  &#8377;{product.price.toFixed(2)}
                 </span>
               )}
             </div>

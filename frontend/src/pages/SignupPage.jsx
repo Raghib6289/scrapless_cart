@@ -5,12 +5,12 @@ import BrandLogo from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 
 const CATEGORY_OPTIONS = [
-  "Dairy & Eggs",
-  "Bakery",
+  "Dairy & Paneer",
+  "Bakery & Breads",
   "Fresh Produce",
   "Beverages",
-  "Pantry",
-  "Snacks",
+  "Pantry & Staples",
+  "Indian Snacks",
 ];
 
 export default function SignupPage() {
@@ -21,7 +21,10 @@ export default function SignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [preferredCategories, setPreferredCategories] = useState(["Dairy & Eggs", "Bakery"]);
+  const [preferredCategories, setPreferredCategories] = useState([
+    "Dairy & Paneer",
+    "Indian Snacks",
+  ]);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");

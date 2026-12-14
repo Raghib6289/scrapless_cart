@@ -138,7 +138,7 @@ export async function getWeightedRecommendations(userId, thresholdDays = env.nea
     for (const entry of generatedList) {
       generatedCopyMap.set(entry.productId, entry);
       const matched = uncachedProducts.find((p) => p._id.toString() === entry.productId);
-      if (matched) {
+      if (matched && entry.source === "gemini") {
         logsToInsert.push({
           userId: cacheUserKey,
           productId: matched._id,

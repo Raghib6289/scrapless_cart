@@ -65,14 +65,14 @@ export default function Cart() {
                     {item.name} × {item.quantity}
                   </span>
                   <span className="font-semibold text-slate-900">
-                    ${(item.unitPricePaid * item.quantity).toFixed(2)}
+                    &#8377;{(item.unitPricePaid * item.quantity).toFixed(2)}
                   </span>
                 </div>
               ))}
             </div>
             <div className="mt-3 flex justify-between border-t border-slate-200 pt-3 font-extrabold text-slate-900">
               <span>Total Paid</span>
-              <span className="text-emerald-700">${placedOrder.totalAmount.toFixed(2)}</span>
+              <span className="text-emerald-700">&#8377;{placedOrder.totalAmount.toFixed(2)}</span>
             </div>
           </div>
 
@@ -166,11 +166,11 @@ export default function Cart() {
                       </div>
                       <div className="mt-1.5 flex items-baseline gap-2">
                         <span className="text-sm font-extrabold text-emerald-700">
-                          ${effective.toFixed(2)}
+                          &#8377;{effective.toFixed(2)}
                         </span>
                         {hasDiscount && (
                           <span className="text-xs text-slate-400 line-through">
-                            ${item.price.toFixed(2)}
+                            &#8377;{item.price.toFixed(2)}
                           </span>
                         )}
                       </div>
@@ -202,7 +202,7 @@ export default function Cart() {
                     </div>
 
                     <div className="min-w-[72px] text-right font-extrabold text-slate-900">
-                      ${(effective * item.quantity).toFixed(2)}
+                      &#8377;{(effective * item.quantity).toFixed(2)}
                     </div>
 
                     <button
@@ -225,15 +225,15 @@ export default function Cart() {
             <div className="mt-4 space-y-2.5 text-sm">
               <div className="flex justify-between text-slate-600">
                 <span>Original Value</span>
-                <span>${originalTotal.toFixed(2)}</span>
+                <span>&#8377;{originalTotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between font-semibold text-emerald-700">
                 <span>Flash Deal Savings</span>
-                <span>-${totalSavings.toFixed(2)}</span>
+                <span>-&#8377;{totalSavings.toFixed(2)}</span>
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-3 text-lg font-extrabold text-slate-900">
                 <span>Total</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>&#8377;{subtotal.toFixed(2)}</span>
               </div>
             </div>
 
