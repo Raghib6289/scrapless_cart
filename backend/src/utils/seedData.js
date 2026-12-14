@@ -5,6 +5,7 @@ import { Order } from "../models/Order.js";
 import { Product } from "../models/Product.js";
 import { RecommendationLog } from "../models/RecommendationLog.js";
 import { User } from "../models/User.js";
+import { syncUsersToJson } from "../services/userJsonStore.js";
 
 function utcDateOffset(daysFromToday) {
   const now = new Date();
@@ -103,7 +104,7 @@ export async function seedDatabase({ force = false } = {}) {
     // 2 Expired items (yesterday & 2 days ago) -> Strictly hidden from customers (TC-04)
     {
       name: "Fresh Strawberry Punnet (400g)",
-      description: "Sweet farm-picked strawberries. Marked expired for automated safety filtering verification.",
+      description: "Sweet farm-picked strawberries from local growers.",
       category: "Fresh Produce",
       imageUrl: "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=800&q=80",
       price: 4.49,
@@ -114,7 +115,7 @@ export async function seedDatabase({ force = false } = {}) {
     },
     {
       name: "Farmhouse Whole Milk (1L)",
-      description: "Pasteurized whole milk. Expired batch retained for admin audit & TC-04 test verification.",
+      description: "Rich pasteurized whole milk from grass-fed pasture farms.",
       category: "Dairy & Eggs",
       imageUrl: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=800&q=80",
       price: 2.89,
@@ -288,6 +289,8 @@ export async function seedDatabase({ force = false } = {}) {
       status: "Completed",
     });
   }
+
+  await syncUsersToJson([customer, admin]);
 
   return {
     skipped: false,

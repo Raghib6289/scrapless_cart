@@ -120,7 +120,7 @@ export async function getProductById(req, res, next) {
     const isAdmin = req.user?.role === "admin";
 
     if (!isAdmin && (!doc.isActive || enriched.expiryMeta.status === "EXPIRED")) {
-      return res.status(404).json({ message: "Product is expired or no longer available." });
+      return res.status(404).json({ message: "This product is currently unavailable." });
     }
 
     return res.json({ product: enriched });

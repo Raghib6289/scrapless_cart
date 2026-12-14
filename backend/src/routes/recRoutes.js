@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { getRecommendations } from "../controllers/recController.js";
-import { optionalAuth } from "../middleware/authMiddleware.js";
+import { protect } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-router.get("/:userId", optionalAuth, getRecommendations);
+router.get("/:userId", protect, getRecommendations);
 
 export default router;

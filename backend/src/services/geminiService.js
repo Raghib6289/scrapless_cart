@@ -3,20 +3,45 @@ import { getGeminiClient } from "../config/gemini.js";
 
 const GEMINI_TIMEOUT_MS = 5000;
 
+const FALLBACK_HEADLINES = [
+  "Morning Harvest Flash",
+  "Artisan Kitchen Pick",
+  "Chef's Fresh Spotlight",
+];
+
+const FALLBACK_TAGS = ["Peak Freshness", "Chef's Choice", "Fresh Value"];
+
+function buildFallbackFlashcards(topProducts, userFirstName) {
+  const greetingName = userFirstName || "you";
+  return topProducts.map((p, index) => {
+    const discount = p.expiryMeta.appliedDiscount;
+    const headline = FALLBACK_HEADLINES[index % FALLBACK_HEADLINES.length];
+    const tag = FALLBACK_TAGS[index % FALLBACK_TAGS.length];
+    return {
+      productId: p._id.toString(),
+      headline,
+      tag,
+      message: `Handpicked for ${greetingName}: enjoy ${p.name} at peak flavor with ${discount}% flash savings today.`,
+      source: "fallback",
+    };
+  });
+}
+
+function containsForbiddenExpiryLanguage(text) {
+  return /\b(expir\w*|spoil\w*|old|stale|bad|waste|last\s*chance|countdown|days?\s*left)\b/i.test(
+    String(text || "")
+  );
+}
+
 /**
- * Generate short, friendly promotional notes for pre-filtered near-expiry items.
+ * Generate creative, freshness-focused sale flashcard copy for curated flash-deal items.
  * Receives ONLY sanitized product attributes and customer first name (zero PII / DB access).
+ * Explicitly avoids any mention of expiry, spoilage, or negative urgency.
  */
 export async function generateRecommendationCopy(topProducts, userFirstName) {
   if (!topProducts.length) return [];
 
-  const fallback = topProducts.map((p) => ({
-    productId: p._id.toString(),
-    message: `Save ${p.expiryMeta.appliedDiscount}% on ${p.name} — fresh and ready for use within ${
-      p.expiryMeta.daysRemaining + 1
-    } day(s)!`,
-    source: "fallback",
-  }));
+  const fallback = buildFallbackFlashcards(topProducts, userFirstName);
 
   const ai = getGeminiClient();
   if (!ai) {
@@ -28,18 +53,24 @@ export async function generateRecommendationCopy(topProducts, userFirstName) {
       productId: p._id.toString(),
       name: p.name,
       category: p.category,
-      daysRemaining: p.expiryMeta.daysRemaining,
       discountPercent: p.expiryMeta.appliedDiscount,
       offerPrice: p.expiryMeta.effectivePrice,
+      freshnessStatus: "Peak Freshness Flash Pick",
     }));
 
     const prompt = `
-You are an assistant for SCRAPLESS-CART, a sustainable e-commerce store.
-Write a friendly, 1-sentence promotional note (max 18 words) for each product below for customer "${
+You are a creative food-market merchandiser for SCRAPLESS-CART, a fresh neighborhood grocery market.
+Create an upbeat, appetizing "Sale Flashcard" for each product below tailored for customer "${
       userFirstName || "Shopper"
     }".
-Mention the discount and urgency politely without sounding alarmist.
-Return ONLY a JSON array of objects with keys: "productId" and "message".
+Strict guidelines:
+- Celebrate freshness, craft quality, flavor or meal pairing, and the flash discount.
+- NEVER mention expiry, expiring, expiration, shelf-life countdowns, days left, going bad, spoilage, waste, or alarmist urgency.
+- Return ONLY a JSON array of objects with keys:
+  - "productId": exact string ID from input
+  - "headline": catchy 2-4 word flashcard title (no emojis)
+  - "tag": short 2-word freshness badge (no emojis, e.g. "Chef's Pick", "Peak Freshness")
+  - "message": crisp 1-sentence promotional note (max 18 words, no emojis)
 Products: ${JSON.stringify(sanitizedCandidates)}
 `.trim();
 
@@ -59,17 +90,36 @@ Products: ${JSON.stringify(sanitizedCandidates)}
       return fallback;
     }
 
-    const messageMap = new Map(
+    const flashcardMap = new Map(
       parsed
         .filter((item) => item && item.productId && typeof item.message === "string")
-        .map((item) => [String(item.productId), item.message.trim()])
+        .map((item) => [
+          String(item.productId),
+          {
+            headline: typeof item.headline === "string" ? item.headline.trim() : "",
+            tag: typeof item.tag === "string" ? item.tag.trim() : "",
+            message: item.message.trim(),
+          },
+        ])
     );
 
     return topProducts.map((p, index) => {
       const id = p._id.toString();
-      const aiMsg = messageMap.get(id);
-      if (aiMsg) {
-        return { productId: id, message: aiMsg, source: "gemini" };
+      const card = flashcardMap.get(id);
+      if (
+        card &&
+        card.message &&
+        !containsForbiddenExpiryLanguage(card.message) &&
+        !containsForbiddenExpiryLanguage(card.headline) &&
+        !containsForbiddenExpiryLanguage(card.tag)
+      ) {
+        return {
+          productId: id,
+          headline: card.headline || fallback[index].headline,
+          tag: card.tag || fallback[index].tag,
+          message: card.message,
+          source: "gemini",
+        };
       }
       return fallback[index];
     });

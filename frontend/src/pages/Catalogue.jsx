@@ -62,11 +62,11 @@ export default function Catalogue() {
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">Storefront Catalogue</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Browse verified in-date groceries. Near-expiry deals are automatically discounted.
+            Browse peak-fresh groceries and daily flash-discounted picks across every aisle.
           </p>
         </div>
-        <div className="rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 border border-emerald-200">
-          Showing {products.length} sellable items (expired items hidden)
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800">
+          Showing {products.length} fresh items ready to order
         </div>
       </div>
 
@@ -92,8 +92,8 @@ export default function Catalogue() {
               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 focus:border-emerald-500 focus:outline-none"
             >
               <option value="ALL">All Freshness Tiers</option>
-              <option value="NEAR_EXPIRY">Near-Expiry Flash Deals</option>
-              <option value="NORMAL">Normal Shelf-Life</option>
+              <option value="NEAR_EXPIRY">Daily Flash Deals</option>
+              <option value="NORMAL">Everyday Fresh</option>
             </select>
           </div>
 
@@ -104,7 +104,7 @@ export default function Catalogue() {
               onChange={(e) => setSort(e.target.value)}
               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 focus:border-emerald-500 focus:outline-none"
             >
-              <option value="expiry">Sort: Soonest Expiry</option>
+              <option value="expiry">Sort: Featured Fresh</option>
               <option value="discount">Sort: Highest Discount</option>
               <option value="price_asc">Sort: Price Low to High</option>
               <option value="price_desc">Sort: Price High to Low</option>

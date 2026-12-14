@@ -19,6 +19,14 @@ const recommendationLogSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  flashHeadline: {
+    type: String,
+    default: "Daily Fresh Flash",
+  },
+  flashTag: {
+    type: String,
+    default: "Peak Freshness",
+  },
   createdAt: {
     type: Date,
     default: Date.now,

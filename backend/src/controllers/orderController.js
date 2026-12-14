@@ -56,7 +56,7 @@ async function executeCheckout(userId, items, session = null) {
       if (!expiryMeta.isSellable) {
         throw new ConflictError(
           expiryMeta.status === "EXPIRED"
-            ? `"${product.name}" has expired and cannot be purchased.`
+            ? `"${product.name}" is currently unavailable in fresh stock.`
             : `"${product.name}" is out of stock.`
         );
       }
@@ -75,7 +75,7 @@ async function executeCheckout(userId, items, session = null) {
 
       if (!updated) {
         throw new ConflictError(
-          `Item expired or insufficient stock for "${product.name}". Please refresh your cart.`
+          `Fresh stock changed or insufficient quantity for "${product.name}". Please refresh your cart.`
         );
       }
 

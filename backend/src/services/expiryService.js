@@ -3,8 +3,9 @@ import { env } from "../config/env.js";
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 /**
- * Deterministic expiry evaluation normalized to UTC midnight.
- * Never delegates expiry safety decisions to an LLM.
+ * Deterministic freshness & shelf-life evaluation normalized to UTC midnight.
+ * Never delegates safety filtering to an LLM and always exposes freshness-first
+ * labels and non-alarmist visual tones to the client.
  */
 export function evaluateProductExpiry(product, thresholdDays = env.nearExpiryThresholdDays) {
   const now = new Date();
@@ -22,6 +23,10 @@ export function evaluateProductExpiry(product, thresholdDays = env.nearExpiryThr
       isSellable: false,
       appliedDiscount: 0,
       effectivePrice: null,
+      freshnessBadge: "Off-Shelf",
+      freshnessTagline: "Batch archived from storefront",
+      tone: "slate",
+      isFlashDeal: false,
     };
   }
 
@@ -38,6 +43,10 @@ export function evaluateProductExpiry(product, thresholdDays = env.nearExpiryThr
       isSellable: false,
       appliedDiscount: baseDiscount,
       effectivePrice: outPrice,
+      freshnessBadge: "Restocking Soon",
+      freshnessTagline: "Fresh batch arriving shortly",
+      tone: "slate",
+      isFlashDeal: false,
     };
   }
 
@@ -50,6 +59,10 @@ export function evaluateProductExpiry(product, thresholdDays = env.nearExpiryThr
       isSellable: true,
       appliedDiscount,
       effectivePrice,
+      freshnessBadge: daysRemaining === 0 ? "Fresh Pick Today" : "Fresh Flash Deal",
+      freshnessTagline: "Peak freshness at flash savings",
+      tone: "amber",
+      isFlashDeal: true,
     };
   }
 
@@ -64,6 +77,10 @@ export function evaluateProductExpiry(product, thresholdDays = env.nearExpiryThr
     isSellable: true,
     appliedDiscount: baseDiscount,
     effectivePrice,
+    freshnessBadge: "Peak Freshness",
+    freshnessTagline: "Handpicked farm-fresh quality",
+    tone: "emerald",
+    isFlashDeal: false,
   };
 }
 

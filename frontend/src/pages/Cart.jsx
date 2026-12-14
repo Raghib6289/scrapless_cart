@@ -99,14 +99,14 @@ export default function Cart() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <h1 className="text-3xl font-extrabold text-slate-900">Your Shopping Cart</h1>
       <p className="mt-1 text-sm text-slate-500">
-        Stock and UTC expiry validity are re-verified atomically when you place your order.
+        Freshness availability and live stock are verified automatically when you place your order.
       </p>
 
       {error && (
-        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
           <div>
-            <p className="font-bold">Checkout Blocked</p>
+            <p className="font-bold">Please Review Your Cart</p>
             <p>{error}</p>
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function Cart() {
           <ShoppingCart className="mx-auto h-10 w-10 text-slate-300" />
           <h2 className="mt-3 text-xl font-bold text-slate-800">Your cart is empty</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Discover fresh groceries or rescue near-expiry deals at up to 35% off.
+            Discover fresh groceries or unlock curated flash deals at up to 35% off.
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
@@ -208,7 +208,7 @@ export default function Cart() {
                     <button
                       type="button"
                       onClick={() => removeFromCart(item._id)}
-                      className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                       aria-label="Remove item"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -228,7 +228,7 @@ export default function Cart() {
                 <span>${originalTotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between font-semibold text-emerald-700">
-                <span>Near-Expiry Savings</span>
+                <span>Flash Deal Savings</span>
                 <span>-${totalSavings.toFixed(2)}</span>
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-3 text-lg font-extrabold text-slate-900">
@@ -244,7 +244,7 @@ export default function Cart() {
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
             >
               {submitting
-                ? "Processing Atomic Checkout..."
+                ? "Confirming Order..."
                 : isAuthenticated
                 ? "Confirm & Place Order"
                 : "Sign In to Checkout"}

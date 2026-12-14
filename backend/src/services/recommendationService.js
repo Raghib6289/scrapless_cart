@@ -122,7 +122,8 @@ export async function getWeightedRecommendations(userId, thresholdDays = env.nea
   const cachedMap = new Map();
   for (const log of cachedLogs) {
     const key = log.productId.toString();
-    if (!cachedMap.has(key)) {
+    const hasLegacyExpiryCopy = /\b(expir\w*|day\(s\)|days?\s*left)\b/i.test(log.aiMessage || "");
+    if (!cachedMap.has(key) && !hasLegacyExpiryCopy && log.flashHeadline) {
       cachedMap.set(key, log);
     }
   }
@@ -143,6 +144,8 @@ export async function getWeightedRecommendations(userId, thresholdDays = env.nea
           productId: matched._id,
           score: matched.totalScore,
           aiMessage: entry.message,
+          flashHeadline: entry.headline,
+          flashTag: entry.tag,
           createdAt: new Date(),
         });
       }
@@ -161,6 +164,8 @@ export async function getWeightedRecommendations(userId, thresholdDays = env.nea
     if (cached) {
       return {
         ...product,
+        flashHeadline: cached.flashHeadline || "Daily Fresh Flash",
+        flashTag: cached.flashTag || "Peak Freshness",
         aiMessage: cached.aiMessage,
         messageSource: "cache",
       };
@@ -168,9 +173,11 @@ export async function getWeightedRecommendations(userId, thresholdDays = env.nea
     const generated = generatedCopyMap.get(id);
     return {
       ...product,
+      flashHeadline: generated?.headline || "Daily Fresh Flash",
+      flashTag: generated?.tag || "Peak Freshness",
       aiMessage:
         generated?.message ||
-        `Save ${product.expiryMeta.appliedDiscount}% on ${product.name} before it expires!`,
+        `Freshly picked ${product.name} with ${product.expiryMeta.appliedDiscount}% flash savings today.`,
       messageSource: generated?.source || "fallback",
     };
   });

@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { User } from "../models/User.js";
+import { findUserInJsonByEmail, upsertUserInJson } from "../services/userJsonStore.js";
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
@@ -43,6 +44,7 @@ export async function register(req, res, next) {
     });
 
     const token = signToken(user);
+    await upsertUserInJson(user);
     return res.status(201).json({
       token,
       user: user.toSafeJSON(),
@@ -56,7 +58,24 @@ export async function login(req, res, next) {
   try {
     const data = loginSchema.parse(req.body);
 
-    const user = await User.findOne({ email: data.email });
+    let user = await User.findOne({ email: data.email });
+    if (!user) {
+      const jsonUser = await findUserInJsonByEmail(data.email);
+      if (jsonUser && jsonUser.passwordHash) {
+        const jsonMatch = await bcrypt.compare(data.password, jsonUser.passwordHash);
+        if (jsonMatch) {
+          user = await User.create({
+            name: jsonUser.name,
+            email: jsonUser.email,
+            passwordHash: jsonUser.passwordHash,
+            role: jsonUser.role === "admin" ? "admin" : "customer",
+            preferredCategories: jsonUser.preferredCategories || [],
+          });
+          await upsertUserInJson(user);
+        }
+      }
+    }
+
     if (!user) {
       return res.status(401).json({ message: "Invalid email or password." });
     }
@@ -66,6 +85,7 @@ export async function login(req, res, next) {
       return res.status(401).json({ message: "Invalid email or password." });
     }
 
+    await upsertUserInJson(user);
     const token = signToken(user);
     return res.json({
       token,
@@ -92,6 +112,10 @@ export async function updatePreferences(req, res, next) {
       { preferredCategories },
       { new: true }
     );
+
+    if (updated) {
+      await upsertUserInJson(updated);
+    }
 
     return res.json({ user: updated.toSafeJSON() });
   } catch (err) {

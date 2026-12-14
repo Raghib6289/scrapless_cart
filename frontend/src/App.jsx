@@ -1,18 +1,21 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import AdminDashboard from "./pages/AdminDashboard";
-import AuthPage from "./pages/AuthPage";
 import Cart from "./pages/Cart";
 import Catalogue from "./pages/Catalogue";
 import Home from "./pages/Home";
+import LoginPage from "./pages/LoginPage";
 import NearExpiryOffers from "./pages/NearExpiryOffers";
 import Orders from "./pages/Orders";
 import ProductDetails from "./pages/ProductDetails";
+import SignupPage from "./pages/SignupPage";
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
+  const location = useLocation();
+
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm font-semibold text-slate-500">
@@ -20,7 +23,11 @@ function ProtectedRoute({ children }) {
       </div>
     );
   }
-  return isAuthenticated ? children : <Navigate to="/login" replace />;
+  return isAuthenticated ? (
+    children
+  ) : (
+    <Navigate to="/login" state={{ from: `${location.pathname}${location.search}` }} replace />
+  );
 }
 
 function AdminRoute({ children }) {
@@ -50,13 +57,50 @@ export default function App() {
             <Navbar />
             <main className="flex-1">
               <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/catalogue" element={<Catalogue />} />
-                <Route path="/products/:id" element={<ProductDetails />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/offers" element={<NearExpiryOffers />} />
-                <Route path="/login" element={<AuthPage defaultMode="login" />} />
-                <Route path="/register" element={<AuthPage defaultMode="register" />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="/register" element={<Navigate to="/signup" replace />} />
+
+                <Route
+                  path="/"
+                  element={
+                    <ProtectedRoute>
+                      <Home />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/catalogue"
+                  element={
+                    <ProtectedRoute>
+                      <Catalogue />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/products/:id"
+                  element={
+                    <ProtectedRoute>
+                      <ProductDetails />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/cart"
+                  element={
+                    <ProtectedRoute>
+                      <Cart />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/offers"
+                  element={
+                    <ProtectedRoute>
+                      <NearExpiryOffers />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route
                   path="/orders"
                   element={
@@ -77,8 +121,7 @@ export default function App() {
               </Routes>
             </main>
             <footer className="mt-16 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-              SCRAPLESS-CART · Zero-Waste Smart Grocery Storefront · Deterministic Expiry Engine &amp;
-              Gemini AI Recommendations
+              SCRAPLESS-CART · Fresh Neighborhood Market &amp; Curated Daily Savings
             </footer>
           </div>
         </CartProvider>

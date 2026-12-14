@@ -1,56 +1,52 @@
-import { AlertTriangle, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { CheckCircle2, Leaf, Package, Tag } from "lucide-react";
+
+const TONE_CLASSES = {
+  emerald: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  amber: "bg-amber-100 text-amber-800 border-amber-200",
+  slate: "bg-slate-100 text-slate-700 border-slate-200",
+};
 
 export default function ExpiryBadge({ expiryMeta, className = "" }) {
   if (!expiryMeta) return null;
 
-  const { status, daysRemaining } = expiryMeta;
+  const { status, freshnessBadge, tone } = expiryMeta;
 
-  if (status === "EXPIRED") {
+  if (status === "EXPIRED" || status === "OUT_OF_STOCK") {
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700 border border-red-200 ${className}`}
+        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TONE_CLASSES.slate} ${className}`}
       >
-        <XCircle className="h-3.5 w-3.5" />
-        EXPIRED ({Math.abs(daysRemaining)}d ago)
-      </span>
-    );
-  }
-
-  if (status === "OUT_OF_STOCK") {
-    return (
-      <span
-        className={`inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200 ${className}`}
-      >
-        <AlertTriangle className="h-3.5 w-3.5" />
-        OUT OF STOCK
+        <Package className="h-3.5 w-3.5" />
+        {freshnessBadge || (status === "OUT_OF_STOCK" ? "Restocking Soon" : "Off-Shelf")}
       </span>
     );
   }
 
   if (status === "NEAR_EXPIRY") {
-    const label =
-      daysRemaining === 0
-        ? "Expires Today"
-        : daysRemaining === 1
-        ? "1 day left"
-        : `${daysRemaining} days left`;
-
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 border border-amber-300 ${className}`}
+        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+          TONE_CLASSES[tone] || TONE_CLASSES.amber
+        } ${className}`}
       >
-        <Clock className="h-3.5 w-3.5" />
-        NEAR EXPIRY · {label}
+        <Tag className="h-3.5 w-3.5" />
+        {freshnessBadge || "Daily Fresh Flash"}
       </span>
     );
   }
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 border border-emerald-200 ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+        TONE_CLASSES[tone] || TONE_CLASSES.emerald
+      } ${className}`}
     >
-      <CheckCircle2 className="h-3.5 w-3.5" />
-      FRESH · {daysRemaining}d left
+      {tone === "emerald" ? (
+        <Leaf className="h-3.5 w-3.5" />
+      ) : (
+        <CheckCircle2 className="h-3.5 w-3.5" />
+      )}
+      {freshnessBadge || "Peak Freshness"}
     </span>
   );
 }

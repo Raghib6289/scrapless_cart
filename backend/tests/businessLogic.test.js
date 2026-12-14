@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluateProductExpiry } from "../src/services/expiryService.js";
+import { generateRecommendationCopy } from "../src/services/geminiService.js";
 
 function utcOffset(days) {
   const now = new Date();
@@ -69,4 +70,36 @@ test("evaluateProductExpiry marks > 3 days as NORMAL", () => {
   assert.equal(res.isSellable, true);
   assert.equal(res.appliedDiscount, 0);
   assert.equal(res.effectivePrice, 12);
+  assert.equal(res.tone, "emerald");
+  assert.doesNotMatch(res.freshnessBadge, /expir/i);
+});
+
+test("evaluateProductExpiry never emits red signal or expiry phrasing in freshness metadata", () => {
+  for (const offset of [-1, 0, 2, 30]) {
+    const res = evaluateProductExpiry({
+      price: 10,
+      discountPercent: 10,
+      stock: 5,
+      expiryDate: utcOffset(offset),
+    });
+    assert.notEqual(res.tone, "red");
+    assert.doesNotMatch(res.freshnessBadge, /expir/i);
+    assert.doesNotMatch(res.freshnessTagline, /expir/i);
+  }
+});
+
+test("generateRecommendationCopy fallback produces creative flashcards without expiry wording", async () => {
+  const sample = [
+    {
+      _id: "65f000000000000000000001",
+      name: "Artisan Sourdough Loaf",
+      category: "Bakery",
+      expiryMeta: { appliedDiscount: 30, effectivePrice: 3.49, daysRemaining: 1 },
+    },
+  ];
+  const cards = await generateRecommendationCopy(sample, "Aarav");
+  assert.equal(cards.length, 1);
+  assert.ok(cards[0].headline.length > 0);
+  assert.ok(cards[0].tag.length > 0);
+  assert.doesNotMatch(cards[0].message, /expir|spoil|waste|days?\s*left/i);
 });

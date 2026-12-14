@@ -1,4 +1,4 @@
-import { ArrowLeft, Calendar, Check, Minus, Package, Plus, ShoppingBag, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, Leaf, Minus, Package, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import axiosClient from "../api/axiosClient";
@@ -30,7 +30,7 @@ export default function ProductDetails() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err.response?.data?.message || "Product is unavailable or expired.");
+          setError(err.response?.data?.message || "This product is currently unavailable.");
         }
       })
       .finally(() => {
@@ -53,7 +53,7 @@ export default function ProductDetails() {
   if (error || !product) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <div className="rounded-3xl border border-red-200 bg-white p-10 shadow-sm">
+        <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
           <h1 className="text-2xl font-extrabold text-slate-900">Product Unavailable</h1>
           <p className="mt-2 text-sm text-slate-600">{error}</p>
           <Link
@@ -130,15 +130,15 @@ export default function ProductDetails() {
             )}
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 border border-slate-200/80">
+          <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-4">
             <div className="flex items-center gap-2.5">
-              <Calendar className="h-5 w-5 text-emerald-600" />
+              <Leaf className="h-5 w-5 text-emerald-600" />
               <div>
                 <div className="text-[11px] font-semibold uppercase text-slate-400">
-                  Expiry Date (UTC)
+                  Freshness Quality
                 </div>
                 <div className="text-sm font-bold text-slate-800">
-                  {new Date(product.expiryDate).toISOString().slice(0, 10)}
+                  {meta.freshnessTagline || "Handpicked farm-fresh quality"}
                 </div>
               </div>
             </div>
@@ -216,9 +216,8 @@ export default function ProductDetails() {
             <div className="flex items-start gap-2.5 rounded-xl bg-emerald-50 p-3.5 text-xs text-emerald-900 border border-emerald-100">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
               <span>
-                <strong>Atomic Checkout Guarantee:</strong> Shelf-life and stock are re-verified on
-                the server inside a database transaction at checkout so you never purchase expired
-                or oversold goods.
+                <strong>Freshness &amp; Stock Guarantee:</strong> Product quality and live stock
+                are verified automatically during checkout so every order arrives fresh.
               </span>
             </div>
           </div>

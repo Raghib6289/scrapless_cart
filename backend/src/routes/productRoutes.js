@@ -7,13 +7,13 @@ import {
   getProducts,
   updateProduct,
 } from "../controllers/productController.js";
-import { optionalAuth, protect, requireAdmin } from "../middleware/authMiddleware.js";
+import { protect, requireAdmin } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-router.get("/", getProducts);
+router.get("/", protect, getProducts);
 router.get("/admin/all", protect, requireAdmin, getAdminProducts);
-router.get("/:id", optionalAuth, getProductById);
+router.get("/:id", protect, getProductById);
 
 router.post("/", protect, requireAdmin, createProduct);
 router.put("/:id", protect, requireAdmin, updateProduct);

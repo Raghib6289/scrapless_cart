@@ -149,8 +149,7 @@ export default function AdminDashboard() {
             Admin Inventory Dashboard
           </h1>
           <p className="text-sm text-slate-500">
-            Manage products, monitor color-coded expiry statuses, and audit expired items hidden
-            from customers.
+            Manage store products, monitor freshness tiers, and review customer orders.
           </p>
         </div>
 
@@ -176,7 +175,7 @@ export default function AdminDashboard() {
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 shadow-sm">
           <div className="flex items-center justify-between text-xs font-bold uppercase text-emerald-700">
-            <span>Normal (Fresh)</span>
+            <span>Peak Freshness</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="mt-2 text-3xl font-extrabold text-emerald-900">{summary.normal || 0}</div>
@@ -184,7 +183,7 @@ export default function AdminDashboard() {
 
         <div className="rounded-2xl border border-amber-300 bg-amber-50/80 p-5 shadow-sm">
           <div className="flex items-center justify-between text-xs font-bold uppercase text-amber-800">
-            <span>Near Expiry (Flash)</span>
+            <span>Flash Deals</span>
             <AlertTriangle className="h-4 w-4 text-amber-600" />
           </div>
           <div className="mt-2 text-3xl font-extrabold text-amber-900">
@@ -192,17 +191,17 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-red-200 bg-red-50/80 p-5 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-bold uppercase text-red-700">
-            <span>Expired (Blocked)</span>
-            <XCircle className="h-4 w-4 text-red-600" />
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm">
+          <div className="flex items-center justify-between text-xs font-bold uppercase text-slate-600">
+            <span>Off-Shelf Batches</span>
+            <XCircle className="h-4 w-4 text-slate-500" />
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-red-900">{summary.expired || 0}</div>
+          <div className="mt-2 text-3xl font-extrabold text-slate-800">{summary.expired || 0}</div>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           {error}
         </div>
       )}
@@ -242,8 +241,8 @@ export default function AdminDashboard() {
               <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Product</th>
-                  <th className="px-4 py-3">Expiry Status</th>
-                  <th className="px-4 py-3">Expiry Date</th>
+                  <th className="px-4 py-3">Freshness Tier</th>
+                  <th className="px-4 py-3">Batch Date</th>
                   <th className="px-4 py-3">Price / Effective</th>
                   <th className="px-4 py-3">Stock</th>
                   <th className="px-4 py-3">Sales</th>
@@ -255,7 +254,7 @@ export default function AdminDashboard() {
                   const status = product.expiryMeta?.status;
                   const rowHighlight =
                     status === "EXPIRED"
-                      ? "bg-red-50/40"
+                      ? "bg-slate-50/80"
                       : status === "NEAR_EXPIRY"
                       ? "bg-amber-50/40"
                       : "";
@@ -324,7 +323,7 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => handleDeleteProduct(product._id, product.name)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                             title="Delete product"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -434,7 +433,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase text-slate-600">
-                    Expiry Date
+                    Batch Date
                   </label>
                   <input
                     type="date"
