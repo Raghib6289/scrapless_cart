@@ -1,5 +1,6 @@
 import { Check, ChevronLeft, ChevronRight, ShoppingBag, Tag, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import ExpiryBadge from "./ExpiryBadge";
@@ -21,12 +22,22 @@ export default function SaleFlashcardPopup({
     setActiveIndex(0);
   }, [open, recommendations.length]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open || !recommendations.length) {
     return null;
   }
 
   const card = recommendations[activeIndex] || recommendations[0];
   const isAdded = addedId === card._id;
+  const savings = (card.price - card.expiryMeta.effectivePrice).toFixed(2);
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + recommendations.length) % recommendations.length);
@@ -42,26 +53,32 @@ export default function SaleFlashcardPopup({
     setTimeout(() => setAddedId(null), 1200);
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Curated Sale Flashcard Offers"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
     >
-      <div className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-2xl">
-        {/* Top Banner */}
-        <div className="flex items-center justify-between bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 px-6 py-4 text-white">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/15">
-              <Tag className="h-4 w-4 text-amber-300" />
-            </span>
+      <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xl">
+        {/* Top Accent Strip */}
+        <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500" />
+
+        {/* Clean Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+              <Tag className="h-4 w-4" />
+            </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-200">
-                Today&apos;s Creative Sale Flashcard
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                Fresh Flashcard Offer {activeIndex + 1} of {recommendations.length}
               </p>
-              <h2 className="text-base font-extrabold">
-                {userName ? `Picked Fresh for ${userName.split(" ")[0]}` : "Fresh Market Offer"}
+              <h2 className="text-sm font-extrabold text-slate-900">
+                {userName ? `Picked Fresh for ${userName.split(" ")[0]}` : "Picked Fresh for You"}
               </h2>
             </div>
           </div>
@@ -69,7 +86,7 @@ export default function SaleFlashcardPopup({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-white/15 p-2 text-white transition hover:bg-white/25"
+            className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close flashcard popup"
           >
             <X className="h-4 w-4" />
@@ -79,14 +96,14 @@ export default function SaleFlashcardPopup({
         {/* Flashcard Body */}
         <div className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-800">
                 {card.flashTag || "Peak Freshness"}
               </span>
               <ExpiryBadge expiryMeta={card.expiryMeta} />
             </div>
             <span className="rounded-full bg-amber-500 px-3 py-1 text-xs font-extrabold text-white shadow-sm">
-              SAVE {card.expiryMeta.appliedDiscount}%
+              {card.expiryMeta.appliedDiscount}% OFF
             </span>
           </div>
 
@@ -94,47 +111,47 @@ export default function SaleFlashcardPopup({
             {card.flashHeadline || "Daily Fresh Flash"}
           </h3>
 
-          <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-stone-50/70 p-4 sm:flex-row sm:items-center">
+          <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-stone-50 p-4 sm:flex-row sm:items-center">
             <img
               src={card.imageUrl || FALLBACK_IMAGE}
               alt={card.name}
               onError={(e) => {
                 e.currentTarget.src = FALLBACK_IMAGE;
               }}
-              className="h-28 w-full rounded-xl border border-slate-200 object-cover sm:w-28"
+              className="h-24 w-full rounded-xl border border-slate-200 object-cover sm:w-24"
             />
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 {card.category}
               </div>
               <Link
                 to={`/products/${card._id}`}
                 onClick={onClose}
-                className="mt-0.5 block text-lg font-extrabold text-slate-900 hover:text-emerald-700"
+                className="mt-0.5 block text-base font-extrabold text-slate-900 hover:text-emerald-700"
               >
                 {card.name}
               </Link>
-              <div className="mt-2 flex items-baseline gap-2.5">
+              <div className="mt-2 flex flex-wrap items-baseline gap-2">
                 <span className="text-2xl font-extrabold text-emerald-700">
                   &#8377;{card.expiryMeta.effectivePrice.toFixed(2)}
                 </span>
                 <span className="text-sm font-medium text-slate-400 line-through">
                   &#8377;{card.price.toFixed(2)}
                 </span>
-                <span className="text-xs font-bold text-emerald-700">
-                  You save &#8377;{(card.price - card.expiryMeta.effectivePrice).toFixed(2)}
+                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                  Save &#8377;{savings}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50 to-amber-50/60 p-4">
-            <p className="text-sm font-semibold leading-relaxed text-emerald-950">
+          <div className="mt-4 rounded-2xl border border-emerald-200/70 bg-emerald-50/70 px-4 py-3.5">
+            <p className="text-sm font-medium leading-relaxed text-emerald-950">
               &ldquo;{card.aiMessage}&rdquo;
             </p>
           </div>
 
-          {/* Card Navigation + CTA */}
+          {/* Navigation & Actions */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             {recommendations.length > 1 ? (
               <div className="flex items-center gap-2">
@@ -176,7 +193,7 @@ export default function SaleFlashcardPopup({
               <Link
                 to="/offers"
                 onClick={onClose}
-                className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
               >
                 All Deals
               </Link>
@@ -203,6 +220,7 @@ export default function SaleFlashcardPopup({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
